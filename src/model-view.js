@@ -22,6 +22,13 @@ export function modelPanel({settings, run, busy, notify, unload}) {
     const state = node('span', '', 'state-label');
     head.append(name,state);
     const meta = node('p', [model.version,model.license,bytes(model.bytes)].filter(Boolean).join(' · '),'model-meta');
+    const source = node('a','Source revision');
+    source.href='https://huggingface.co/'+model.repo+'/tree/'+model.version;
+    source.target='_blank'; source.rel='noopener noreferrer';
+    const notices = node('a','License notices');
+    notices.href=new URL('vendor/ml/licenses/ATTRIBUTION.md',document.baseURI).href;
+    notices.target='_blank'; notices.rel='noopener noreferrer';
+    meta.append(' · ',source,' · ',notices);
     const progress = node('progress');
     progress.max = model.bytes || 1;
     progress.setAttribute('aria-label',model.name + ' download');
