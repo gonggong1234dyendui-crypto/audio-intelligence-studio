@@ -18,11 +18,16 @@ try {
   config.autoDownload=pref.autoDownload===true;
 } catch { /* Private browsing may disable preference storage. */ }
 
-const studio = new AudioStudio({infer,canInfer});
+const studio = new AudioStudio({infer,canInfer:(kind,options)=>simd && canInfer(kind,options)});
 const active = () => ['starting','running','paused','stopping'].includes(studio.session.status) || studio.session.finalizing || studio.session.reviewProgress!=null;
 const errors = [];
 let view = 'setup', fps = null, adapter = null, storage = null;
 let lastRender = 0, preparing = false, transition = false;
+// Minimal SIMD module: v128.const, drop. Validate without allocating model memory.
+let simd = false;
+try {
+  simd = WebAssembly.validate(Uint8Array.from([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,23,1,21,0,253,12,...Array(16).fill(0),26,11]));
+} catch {}
 
 function notify(message, isError = false) {
   set('status-message', message);
@@ -59,9 +64,8 @@ const cap = (v,units,precision=1) => Number.isFinite(v) ? v.toFixed(precision)+'
 function refreshProfile() {
   panel.paint();
   const selected = requiredModels(settings().mode);
-  const needed = selected.map(id=>models.find(m=>m.id===id)).reduce((n,m)=>n+m.bytes,0);
   const ready=selected.filter(usable).length;
-  set('storage-info',bytes(needed)+' model download · '+(storage?.quota ? bytes(storage.quota-storage.usage)+' available' : 'available space unavailable'));
+  set('storage-info',storage?.quota ? bytes(storage.quota-storage.usage)+' available in browser storage' : 'Available browser storage is unknown.');
   set('models-ready',ready+' / '+selected.length+' ready');
   set('managed-storage',storage ? 'This origin uses '+bytes(storage.usage)+' of an estimated '+bytes(storage.quota)+' browser quota.' : 'Browser storage usage is unavailable.');
 }
@@ -71,7 +75,7 @@ async function compatibility() {
   metrics('device-checks',[
     ['Secure context',isSecureContext?'Available':'Unavailable'],
     ['WebGPU',adapter?'Adapter available':'Unavailable'],
-    ['WASM',typeof WebAssembly==='object'?'Available':'Unavailable'],
+    ['WASM SIMD',simd?'Available':'Unavailable · signal tools only'],
     ['WASM threads',crossOriginIsolated && typeof SharedArrayBuffer==='function'?'Available':'Single thread'],
     ['Microphone',navigator.mediaDevices?.getUserMedia?'Permission required':'Unavailable']
   ]);
@@ -110,6 +114,10 @@ async function applySettings() {
   if(config.mode!==next.mode || config.backend!==next.backend) await disposeModels();
   config=next;
   try {localStorage.setItem(preferenceKey,JSON.stringify(config));} catch {}
+  if(!simd) {
+    notify('This model runtime requires WebAssembly SIMD. Waveform, spectrum and level analysis are available.');
+    return;
+  }
   if(config.autoDownload && !preparing) {
     preparing=true;
     void panel.installSelected().finally(()=>{preparing=false;void refreshStorage();});
@@ -201,7 +209,7 @@ function performancePanel() {
   metrics('performance-stats',[
     ['Active inference backend',[...new Set(records.map(([,r])=>r.backend?.toUpperCase()).filter(Boolean))].join(' + ') || 'Idle'],
     ['WebGPU adapter',adapter===null?'Checking':adapter?'Available':'Unavailable'],
-    ['WASM',typeof WebAssembly==='object'?'Available':'Unavailable'],
+    ['WASM SIMD',simd?'Available':'Unavailable'],
     ['Loaded models',loaded.map(m=>m.name).join(', ')||'None'],
     ['Loaded model files',bytes(loaded.reduce((n,m)=>n+m.bytes,0))],
     ...records.map(([m,r])=>[m.name,[cap(r.loadMs,'ms to load',0),cap(r.latencyMs,'ms last inference',0),Number.isFinite(r.rtf)?'RTF '+r.rtf.toFixed(2)+' s/s':'RTF unavailable',r.backend==='wasm' && r.threads && (r.threads+' WASM '+(r.threads===1?'thread':'threads')),r.fallback].filter(Boolean).join(' · ')]),
@@ -239,6 +247,7 @@ function render(force=false) {
       ['Estimated noise floor',cap(p?.noiseDb,'dBFS')],['Estimated SNR',cap(p?.snrDb,'dB')],
       ['Clipping',p?(p.clipping?'Detected':'Clear'):'—'],['Silence estimate',p?(p.silence?'Quiet':'Signal present'):'—'],
       ['Voice activity',s.regions.at(-1)?.kind||'Unavailable'],['Est. active speakers',s.stats.activeCount??'Unavailable'],
+      ['Last classified interval',Number.isFinite(s.stats.lastActiveCount)?s.stats.lastActiveCount+' active at '+time(s.stats.activeAt):'Unavailable'],
       ['Analysis sample rate',cap(p?.sampleRate||s.input?.sampleRate,'Hz',0)],['Input channels',s.input?.channels??'Unavailable'],
       ['Energy by frequency',p?.frequencyBands?p.frequencyBands.map((v,i)=>['<160 Hz','160–500 Hz','0.5–2 kHz','2–5 kHz','>5 kHz'][i]+' '+Math.round(v*100)+'%').join(' · '):'Unavailable']
     ]);
