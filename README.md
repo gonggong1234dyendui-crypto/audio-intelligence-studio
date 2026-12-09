@@ -16,7 +16,7 @@ Audio Intelligence is a browser-based workstation for analyzing a microphone, a 
 | Efficiency | Whisper Tiny, 8-bit | Pyannote Segmentation 3.0 and WeSpeaker ResNet34-LM | 76.14 MB |
 | Maximum performance | Whisper Base, FP32 encoder and Q4 decoder | The same segmentation and embedding networks | 241.36 MB |
 
-Sizes use decimal MB. The two profiles share the speaker models. Installing every pack uses about 285 MB of model file storage. Allow additional space for the application, roughly 22.5 MB of inference runtime, browser cache metadata, decompression and temporary copies. Working memory during inference can substantially exceed model download size. See the model manager for current browser quota and the exact revision of each file pack.
+Sizes use decimal MB. The two profiles share the speaker models. The optional Conv-TasNet pack adds 20.17 MB. Installing all five packs uses about 305.14 MB of model file storage. Allow additional space for the application, roughly 22.5 MB of inference runtime, browser cache metadata, decompression and temporary copies. Working memory during inference can substantially exceed model download size. See the model manager for current browser quota and the exact revision of each file pack.
 
 Both profiles work with the **WASM** CPU backend. **Auto** and **WebGPU** try an available adapter for compatible packs. Tiny recognition uses WASM because its tested 8-bit GPU path produced incorrect text. GPU initialization and execution errors retry the job on CPU. The runtime enables WASM threading when it has shared memory and cross-origin isolation. Ordinary GitHub Pages sessions use single-thread WASM. Model files and the inference runtime are served from the site. The model manager can retry a pinned Hugging Face source and verifies identical SHA-256 content before caching.
 
@@ -24,7 +24,7 @@ Both profiles work with the **WASM** CPU backend. **Auto** and **WebGPU** try an
 
 - The oscilloscope, FFT spectrum, spectrogram, RMS, peak and clipping indicators use actual samples. Level is measured relative to digital full scale. Pitch, noise floor, signal-to-noise ratio and voice activity are estimates.
 - Speaker numbers belong to the current session. Overlap duration and estimated speaker count describe voices heard in the input. The segmentation model can represent two simultaneous speakers and three local speaker slots in a window. A third simultaneous voice can be missed. An unassigned segment remains available for manual review.
-- Mixed speech transcription is experimental. The app retains the overlap flag and provides a mixed transcript. Individual source separation and independent transcripts of concurrent voices are unsupported. Confidence is omitted when the ASR model supplies no calibrated score.
+- During live capture the app marks overlap and transcribes the mixture. For an experimental two-source pass, install Conv-TasNet manually, select Maximum performance, open Session review, enable separated-source transcription, and analyze retained or imported audio. Each source label applies to its interval. The separator may drop words, leak voices or swap assignments. Confidence is omitted when ASR provides no calibrated score.
 - The recognition worker emits partial text followed by a final record for each scheduled window. Session review can regenerate intervals and transcripts using the retained or imported audio. Manual edits take precedence during review.
 - Use TXT, JSON, CSV, SRT, WebVTT or summary text in the export center. JSON includes intervals, assignments, transcript records and statistics. Audio export is an explicit action that produces the analysis waveform as 16 kHz mono PCM WAV.
 - Browser estimates of storage space and JS heap use are labeled separately from inference timing. System CPU use, GPU load and VRAM consumption are unavailable.
@@ -64,4 +64,4 @@ Use `TEST_BROWSER=firefox` or `TEST_BROWSER=webkit` for other installed engines.
 
 ## Licensing
 
-The original application code and illustration are [MIT licensed](LICENSE). The model files retain their individual licenses. The reference recording is an attributed adaptation of LibriSpeech under CC BY 4.0. [Sample credits](public/samples/CREDITS.txt) · [Third-party notices](docs/notices.md)
+The original application code and illustration are MIT licensed. The model files retain their individual licenses. The reference recording is an attributed adaptation of LibriSpeech under CC BY 4.0. [Application license](LICENSE) · [Sample credits](public/samples/CREDITS.txt) · [Third-party notices](docs/notices.md) · [Model attribution](docs/model-licenses/ATTRIBUTION.md)
