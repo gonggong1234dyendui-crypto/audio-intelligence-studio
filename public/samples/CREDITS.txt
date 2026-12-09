@@ -1,0 +1,14 @@
+Two readers (14 seconds)
+
+Source: LibriSpeech ASR corpus, OpenSLR resource 12, by Vassil Panayotov,
+Guoguo Chen, Daniel Povey and Sanjeev Khudanpur. Recordings from LibriVox.
+https://www.openslr.org/12/
+Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+
+Nolan Fout, test-clean, chapter 75918: 6930-75918-0000 and 6930-75918-0007
+zinniz, dev-clean, chapter 149896: 2277-149896-0033 and 2277-149896-0034
+
+The application sample combines separate readings in a new mono PCM mix.
+Excerpts were level-matched, spaced and partially superimposed. Readers did
+not participate in a joint conversation. The mix is shared under CC BY 4.0.
