@@ -1,0 +1,237 @@
+{
+  "site": "https://gonggong1234dyendui-crypto.github.io/audio-intelligence-studio/",
+  "release": "1.0.0",
+  "productionRuns": [
+    {
+      "browser": "Microsoft Edge",
+      "version": "158.0.4370.61",
+      "settings": "Efficiency, WASM, GPU disabled",
+      "duration": "00:14",
+      "stats": {
+        "speech": 9.389975473240675,
+        "silence": 4.610024526759325,
+        "overlap": 1.0188038488145406,
+        "uncertain": 0,
+        "speakers": [
+          {
+            "id": 1,
+            "duration": 5.382680334570153,
+            "percentage": 38.44771667550109
+          },
+          {
+            "id": 2,
+            "duration": 5.026098987485063,
+            "percentage": 35.900707053464735
+          }
+        ],
+        "speakerCount": 2,
+        "modelSpeakerCount": 2,
+        "maxConcurrent": 2,
+        "lastActiveCount": 0,
+        "activeAt": 14,
+        "activeCount": null
+      },
+      "transcriptCount": 5,
+      "review": true,
+      "offline": true,
+      "cacheReuse": true,
+      "result": "pass",
+      "pageErrors": [],
+      "network": {
+        "total": 113,
+        "requestsWithBodies": 0,
+        "methods": [
+          "GET"
+        ],
+        "paths": {
+          "GET ./": 3,
+          "GET assets/index-Dcs4LxBN.js": 4,
+          "GET assets/index-CR1ebthr.css": 4,
+          "GET art/wave-study.webp": 4,
+          "GET sw.js": 1,
+          "GET art/mark.svg": 4,
+          "GET assets/capture.worklet-B049HBEG.js": 1,
+          "GET assets/signal.worker-40wPalQY.js": 3,
+          "GET assets/worker-CnqV_DC9.js": 7,
+          "GET index.html": 1,
+          "GET samples/CREDITS.txt": 1,
+          "GET samples/two-readers.wav": 3,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/config.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/preprocessor_config.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/tokenizer.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/tokenizer_config.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/generation_config.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/onnx/encoder_model_quantized.onnx": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/onnx/decoder_model_merged_quantized.onnx": 1,
+          "GET model-mirror/733a93b6473d019a773298e08cefa686894b1854/config.json": 1,
+          "GET model-mirror/733a93b6473d019a773298e08cefa686894b1854/preprocessor_config.json": 1,
+          "GET model-mirror/733a93b6473d019a773298e08cefa686894b1854/onnx/model.onnx": 1,
+          "GET model-mirror/6a61a1833ff2583aabeba044f5c8221f00b67ceb/config.json": 1,
+          "GET model-mirror/6a61a1833ff2583aabeba044f5c8221f00b67ceb/preprocessor_config.json": 1,
+          "GET model-mirror/6a61a1833ff2583aabeba044f5c8221f00b67ceb/onnx/model.onnx": 1,
+          "GET vendor/ml/transformers.min.js": 7,
+          "GET vendor/ml/ort-wasm-simd-threaded.jsep.mjs": 7,
+          "GET vendor/ml/ort-wasm-simd-threaded.jsep.wasm": 7,
+          "GET null": 43
+        }
+      }
+    },
+    {
+      "browser": "firefox",
+      "version": "159.0",
+      "settings": "Efficiency, WASM",
+      "duration": "00:14",
+      "transcriptCount": 5,
+      "tracks": [
+        "Time",
+        "Activity",
+        "Speaker 001",
+        "Speaker 002",
+        "Transcripts"
+      ],
+      "stats": "Session duration\n00:14\nSpeech duration\n00:09\nQuiet intervals\n00:04\nOverlapping speech\n00:01\nUnclassified\n00:00\nEstimated speakers\n2\nMaximum concurrent\n2",
+      "result": "pass",
+      "pageErrors": [],
+      "network": {
+        "total": 32,
+        "requestsWithBodies": 0,
+        "methods": [
+          "GET"
+        ],
+        "paths": {
+          "GET ./": 1,
+          "GET assets/index-Dcs4LxBN.js": 1,
+          "GET assets/index-CR1ebthr.css": 1,
+          "GET art/wave-study.webp": 1,
+          "GET art/mark.svg": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/config.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/preprocessor_config.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/tokenizer.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/tokenizer_config.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/generation_config.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/onnx/encoder_model_quantized.onnx": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/onnx/decoder_model_merged_quantized.onnx": 1,
+          "GET model-mirror/733a93b6473d019a773298e08cefa686894b1854/config.json": 1,
+          "GET model-mirror/733a93b6473d019a773298e08cefa686894b1854/preprocessor_config.json": 1,
+          "GET model-mirror/733a93b6473d019a773298e08cefa686894b1854/onnx/model.onnx": 1,
+          "GET model-mirror/6a61a1833ff2583aabeba044f5c8221f00b67ceb/config.json": 1,
+          "GET model-mirror/6a61a1833ff2583aabeba044f5c8221f00b67ceb/preprocessor_config.json": 1,
+          "GET model-mirror/6a61a1833ff2583aabeba044f5c8221f00b67ceb/onnx/model.onnx": 1,
+          "GET samples/two-readers.wav": 1,
+          "GET assets/signal.worker-40wPalQY.js": 1,
+          "GET assets/worker-CnqV_DC9.js": 3,
+          "GET vendor/ml/transformers.min.js": 3,
+          "GET vendor/ml/ort-wasm-simd-threaded.jsep.mjs": 3,
+          "GET vendor/ml/ort-wasm-simd-threaded.jsep.wasm": 3
+        }
+      }
+    },
+    {
+      "browser": "webkit",
+      "version": "27.2",
+      "settings": "Efficiency, WASM",
+      "duration": "00:14",
+      "transcriptCount": 5,
+      "tracks": [
+        "Time",
+        "Activity",
+        "Speaker 001",
+        "Speaker 002",
+        "Transcripts"
+      ],
+      "stats": "Session duration\n00:14\nSpeech duration\n00:09\nQuiet intervals\n00:04\nOverlapping speech\n00:01\nUnclassified\n00:00\nEstimated speakers\n2\nMaximum concurrent\n2",
+      "result": "pass",
+      "pageErrors": [],
+      "network": {
+        "total": 44,
+        "requestsWithBodies": 0,
+        "methods": [
+          "GET"
+        ],
+        "paths": {
+          "GET ./": 1,
+          "GET assets/index-Dcs4LxBN.js": 1,
+          "GET assets/index-CR1ebthr.css": 1,
+          "GET art/wave-study.webp": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/config.json": 1,
+          "GET blob: (local)": 13,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/preprocessor_config.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/tokenizer.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/tokenizer_config.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/generation_config.json": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/onnx/encoder_model_quantized.onnx": 1,
+          "GET model-mirror/ff4177021cc41f7db950912b73ea4fdf7d01d8e7/onnx/decoder_model_merged_quantized.onnx": 1,
+          "GET model-mirror/733a93b6473d019a773298e08cefa686894b1854/config.json": 1,
+          "GET model-mirror/733a93b6473d019a773298e08cefa686894b1854/preprocessor_config.json": 1,
+          "GET model-mirror/733a93b6473d019a773298e08cefa686894b1854/onnx/model.onnx": 1,
+          "GET model-mirror/6a61a1833ff2583aabeba044f5c8221f00b67ceb/config.json": 1,
+          "GET model-mirror/6a61a1833ff2583aabeba044f5c8221f00b67ceb/preprocessor_config.json": 1,
+          "GET model-mirror/6a61a1833ff2583aabeba044f5c8221f00b67ceb/onnx/model.onnx": 1,
+          "GET samples/two-readers.wav": 1,
+          "GET assets/signal.worker-40wPalQY.js": 1,
+          "GET assets/worker-CnqV_DC9.js": 3,
+          "GET vendor/ml/transformers.min.js": 3,
+          "GET vendor/ml/ort-wasm-simd-threaded.jsep.mjs": 3,
+          "GET vendor/ml/ort-wasm-simd-threaded.jsep.wasm": 3
+        }
+      }
+    }
+  ],
+  "maximumPublicReview": {
+    "site": "https://gonggong1234dyendui-crypto.github.io/audio-intelligence-studio/",
+    "version": "158.0.4370.61",
+    "backend": "webgpu",
+    "runtime": "Active inference backend\nWEBGPU\nWebGPU adapter\nAvailable\nWASM SIMD\nAvailable\nLoaded models\nWhisper Base, Pyannote Segmentation 3.0, WeSpeaker ResNet34-LM, Conv-TasNet\nLoaded model files\n261.5 MB\nWhisper Base\n5096 ms to load · 2296 ms last inference · RTF 0.71 s/s\nPyannote Segmentation 3.0\n1993 ms to load · 226 ms last inference · RTF 0.07 s/s\nWeSpeaker ResNet34-LM\n1007 ms to load · 167 ms last inference · RTF 0.07 s/s\nConv-TasNet\n964 ms to load · 4628 ms last inference · RTF 1.42 s/s\nQueued inference jobs\n0\nPending audio\n0.0 s\nProcessing delay\n0.0 s\nLast inference\n2783 ms\nSkipped windows\n0\nUI frame rate\n49 fps\nEstimated available storage\n10.74 GB\nJS heap used\n9.2 MB\nCPU utilization\nUnavailable\nGPU utilization\nUnavailable\nGPU memory usage\nUnavailable\nRuntime messages\nNone",
+    "sources": [
+      {
+        "id": "160000-212006/A",
+        "start": 10,
+        "end": 13.250371674737437,
+        "speaker": null,
+        "overlap": true,
+        "language": "en",
+        "confidence": null,
+        "text": "And again, this time harder. Still no answer.",
+        "status": "final",
+        "sourceTrack": "A",
+        "separated": true,
+        "languageSource": "selected"
+      },
+      {
+        "id": "160000-212006/B",
+        "start": 10,
+        "end": 13.250371674737437,
+        "speaker": null,
+        "overlap": true,
+        "language": "en",
+        "confidence": null,
+        "text": "I always am.",
+        "status": "final",
+        "sourceTrack": "B",
+        "separated": true,
+        "languageSource": "selected"
+      }
+    ],
+    "formats": {
+      "vtt": 479,
+      "txt": 381,
+      "csv": 593,
+      "srt": 471,
+      "summary": 323
+    },
+    "requests": 125,
+    "external": [],
+    "errors": []
+  },
+  "virtualMicrophone": {
+    "duration": "00:20",
+    "transcriptCount": 6,
+    "networkRequests": 45,
+    "pageErrors": []
+  },
+  "notes": [
+    "The recorded input is a licensed reference recording.",
+    "Network counts describe the monitored browser sessions. The failover experiment is documented separately.",
+    "Windows WebKit is a test engine. Physical iOS Safari and Android remain untested."
+  ]
+}
