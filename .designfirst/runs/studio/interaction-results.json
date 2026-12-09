@@ -1,0 +1,14 @@
+{
+  "afterBackend": "language",
+  "afterLanguage": "auto-download",
+  "afterDownloads": "enter-studio",
+  "formEndpoint": "Workstation",
+  "error": "Confirm participant consent in Input before starting analysis.",
+  "sample": "Two readers",
+  "pause": "PAUSED",
+  "resume": "RUNNING",
+  "review": "Session duration\n00:01\nSpeech duration\n00:00\nQuiet intervals\n00:00\nOverlapping speech\n00:00\nUnclassified\n00:01\nEstimated speakers\nUnavailable\nMaximum concurrent\nUnavailable",
+  "models": 4,
+  "monitor": true,
+  "errors": []
+}
