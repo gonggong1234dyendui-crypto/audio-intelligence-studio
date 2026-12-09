@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.ml-work/
+public/vendor/ml/
+public/model-mirror/
+.local/
+.qa/
+test-results/
+playwright-report/
+*.log

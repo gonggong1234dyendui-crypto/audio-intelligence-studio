@@ -1,0 +1,19 @@
+{
+  "name": "audio-intelligence-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "prepare:models": "node scripts/ml-runtime.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "prebuild": "node scripts/ml-runtime.mjs",
+    "build": "vite build && node scripts/offline.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "vite": "7.3.8",
+    "playwright": "1.65.2"
+  }
+}
