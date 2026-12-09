@@ -108,10 +108,14 @@ export class SignalAnalyzer {
     this.history.push(rmsDb);
     if (this.history.length > 120) this.history.shift();
     const history = [...this.history].sort((a,b) => a-b);
-    // Lower decile of measured windows; suppress SNR until a nonconstant
-    // background has been observed. Digital zeros give no usable noise floor.
+    // Lower decile of measured windows. Digital zeros give no usable noise floor.
     const floor = history[Math.floor(history.length * 0.10)];
     const noiseDb = history.length >= 12 && floor > -100 ? floor : null;
+    // The measured RMS contains signal plus noise. Subtract the estimated noise
+    // power before taking the ratio. A stationary input cannot identify both.
+    const contrast=history[Math.floor((history.length-1)*0.9)]-floor;
+    const powerRatio=noiseDb===null ? 0 : 10**((rmsDb-noiseDb)/10)-1;
+    const snrDb=contrast>=3 && powerRatio>0.05 ? 10*Math.log10(powerRatio) : null;
     const spectrum = frequencySpectrum(this.window);
     const cutoffs = [160, 500, 2000, 5000, Infinity];
     const powers = [0, 0, 0, 0, 0];
@@ -131,7 +135,7 @@ export class SignalAnalyzer {
       waveform[2*i] = min; waveform[2*i+1] = max;
     }
     return {waveform, spectrum, rmsDb, peakDb:decibels(peak), pitchHz:estimatePitch(this.window, this.rate, rmsDb),
-      noiseDb, snrDb:noiseDb === null ? null : Math.max(0, rmsDb - noiseDb), clipping,
+      noiseDb, snrDb, clipping,
       silence:rmsDb < -58, sampleRate:this.rate, fftSize:FFT_SIZE,
       frequencyBands:powers.map(value => rmsDb > -105 ? value / total : 0)};
   }
