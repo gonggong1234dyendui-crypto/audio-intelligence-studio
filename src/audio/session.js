@@ -94,8 +94,8 @@ export function associateTranscript(record, regions) {
     if (item.kind === 'uncertain' || (item.kind === 'speech' && !item.speakers.length)) unknown = true;
     for (const id of item.speakers) active.add(id);
   }
-  record.overlap = overlap;
-  if (!record.manualSpeaker) record.speaker = !overlap && !unknown && active.size === 1 ? [...active][0] : null;
+  record.overlap = overlap || !!record.separated;
+  if (!record.manualSpeaker) record.speaker = !record.overlap && !unknown && active.size === 1 ? [...active][0] : null;
 }
 
 export function updateSession(session) {
@@ -103,12 +103,13 @@ export function updateSession(session) {
   for (const item of session.transcripts) associateTranscript(item,session.regions);
 }
 
-export function putTranscript(session,start,end,text,language,status='final',confidence=null) {
+export function putTranscript(session,start,end,text,language,status='final',confidence=null,sourceTrack=null) {
   // One record per scheduled audio interval; partials and retries use the same identity.
-  const key = Math.round(start * 16000) + '-' + Math.round(end * 16000);
+  const key = Math.round(start * 16000) + '-' + Math.round(end * 16000) + (sourceTrack ? '/'+sourceTrack : '');
   let row = session.transcripts.find(item => item.id === key);
   if (!row) {
     row = {id:key,start,end,speaker:null,overlap:false,language:null,confidence:null,text:'',status};
+    if(sourceTrack) {row.sourceTrack=sourceTrack;row.separated=true;}
     session.transcripts.push(row);
     session.transcripts.sort((a,b) => a.start-b.start);
   }
@@ -156,7 +157,8 @@ function stamp(time, srt=false) {
 }
 
 function cueText(row) {
-  return speakerLabel(row.speaker) + (row.overlap ? ' [overlap]' : '') + ': ' + row.text;
+  return speakerLabel(row.speaker) + (row.sourceTrack ? ' [estimated source '+row.sourceTrack+']' : '') +
+    (row.overlap ? ' [overlap]' : '') + ': ' + row.text;
 }
 function csv(value) {
   let text = String(value ?? '');
@@ -169,9 +171,9 @@ export function exportSession(session, format) {
   let text, type = 'text/plain', extension = kind.toLowerCase();
   if (kind === 'JSON') { text = JSON.stringify(sessionData(session),null,2); type='application/json'; }
   else if (kind === 'CSV') {
-    const headers = ['start_seconds','end_seconds','speaker','language','status','overlap','confidence','text'];
+    const headers = ['start_seconds','end_seconds','speaker','language','status','overlap','estimated_source','confidence','text'];
     text = [headers,...rows.map(r=>[r.start.toFixed(3),r.end.toFixed(3),speakerLabel(r.speaker),
-      r.language,r.status,r.overlap,r.confidence,r.text])].map(cells=>cells.map(csv).join(',')).join('\r\n');
+      r.language,r.status,r.overlap,r.sourceTrack,r.confidence,r.text])].map(cells=>cells.map(csv).join(',')).join('\r\n');
     type='text/csv';
   } else if (kind === 'SRT' || kind === 'VTT') {
     const srt = kind === 'SRT';

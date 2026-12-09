@@ -58,8 +58,8 @@ function groupFrames(frames,start,duration) {
   return groups;
 }
 
-export async function classifyWindow({infer,canInfer,pcm,start,options,session,profiles,current,report}) {
-  const result = await infer('segment',pcm.slice(),options);
+export async function classifyWindow({infer,canInfer,pcm,start,options,session,profiles,current,report,segmentation}) {
+  const result = segmentation || await infer('segment',pcm,options);
   if (!current()) return [];
   const groups = groupFrames(result.frames,start,pcm.length/AI_RATE);
   const excerpts = new Map();

@@ -250,8 +250,8 @@ export class AudioStudio extends EventTarget {
     this.pendingStart+=length/AI_RATE;
     const limit=this.options.mode==='maximum'?12:4;
     if(this.queue.length>=limit){
+      this.queue.shift(); // Release the oldest unstarted interval; continue with recent audio.
       this.session.performance.skipped++;this.notice('Inference is behind. A window was left unclassified. Retained or imported audio can be reviewed after stopping.');
-      return;
     }
     this.queue.push({pcm,start}); this.runQueue();
   }
@@ -276,12 +276,12 @@ export class AudioStudio extends EventTarget {
     this.pumpPromise=pump().finally(()=>{if(token===this.token)this.pumpPromise=null;});
     return this.pumpPromise;
   }
-  async analyze(pcm,start,target,profiles,options,current,review) {
+  async analyze(pcm,start,target,profiles,options,current,review,segmentation=null) {
     let groups=signalRegions(pcm,start);
     const end=start+pcm.length/AI_RATE;
     if(this.canInfer('segment',options)) {
       try {
-        groups=await classifyWindow({infer:this.infer,canInfer:this.canInfer,pcm,start,options,session:target,profiles,current,
+        groups=await classifyWindow({infer:this.infer,canInfer:this.canInfer,pcm,start,options,session:target,profiles,current,segmentation,
           report:(stage,error)=>{if(current())this.report(stage,error);}});
       } catch(error) {if(review)throw error;if(current())this.report('Speech segmentation',error);}
     }
@@ -289,19 +289,41 @@ export class AudioStudio extends EventTarget {
     target.regions=replaceRange(target.regions,start,end,groups);
     updateSession(target);if(!review)this.emit();
     if(!this.canInfer('asr',options))return;
-    for(const phrase of utterances(groups,start,end)) {
+    const separate=review && options.separateOverlap===true && options.mode==='maximum' &&
+      this.canInfer('segment',options) && this.canInfer('separate',options);
+    let phrases=utterances(groups,start,end);
+    // Under contention, Whisper's fixed input encoder benefits from fewer short runs.
+    // Attribution is still derived from the complete set of segments in the joined range.
+    if(!review && this.queue.length>=2 && phrases.length>1)
+      phrases=[{start:phrases[0].start,end:phrases.at(-1).end}];
+    for(const phrase of phrases) {
       if(!current())return;
-      const audio=pcm.subarray(Math.round((phrase.start-start)*AI_RATE),Math.round((phrase.end-start)*AI_RATE));
-      const partial=text=>{
-        if(current() && text && !review){putTranscript(target,phrase.start,phrase.end,text,null,'partial');this.emit();}
-      };
       try {
-        const result=await this.infer('asr',audio,{...options,onPartial:partial});
-        if(!current())return;
-        const row=putTranscript(target,phrase.start,phrase.end,result.text,result.language,'final',result.confidence ?? null);
-        row.languageSource=result.languageSource || null;
-        if(!row.text)target.transcripts=target.transcripts.filter(item=>item!==row);
-        if(!review)this.emit();
+        const overlap=groups.filter(r=>r.kind==='overlap').reduce((n,r)=>n+Math.max(0,Math.min(phrase.end,r.end)-Math.max(phrase.start,r.start)),0);
+        // Include the neighbouring words in an overlapping utterance for ASR context.
+        // Source letters have meaning only within a single separation window.
+        if(separate && overlap>=0.4 && phrase.end-phrase.start>=1) {
+          const count=Math.ceil((phrase.end-phrase.start)/8);
+          for(let i=0;i<count && current();i++) {
+            const left=phrase.start+(phrase.end-phrase.start)*i/count;
+            const right=phrase.start+(phrase.end-phrase.start)*(i+1)/count;
+            const mixed=pcm.subarray(Math.round((left-start)*AI_RATE),Math.round((right-start)*AI_RATE));
+            const result=await this.infer('separate',mixed,options);
+            if(!current())return;
+            try {
+              for(let track=0;track<result.sources.length && current();track++) {
+                const isolated=result.sources[track];
+                // Validate that the estimated source actually contains speech before transcribing it.
+                const speech=await this.infer('segment',isolated,options);
+                const duration=speech.frames.reduce((n,r)=>n+(r.speakers?.length?r.end-r.start:0),0);
+                if(duration>=0.24 && current())await this.transcribe(isolated,left,right,target,options,current,true,track?'B':'A');
+              }
+            } finally {for(const audio of result.sources)audio.fill(0);}
+          }
+        } else {
+          const audio=pcm.subarray(Math.round((phrase.start-start)*AI_RATE),Math.round((phrase.end-start)*AI_RATE));
+          await this.transcribe(audio,phrase.start,phrase.end,target,options,current,review);
+        }
       }catch(error){
         if(!current())return;
         if(review)throw error;
@@ -310,6 +332,17 @@ export class AudioStudio extends EventTarget {
         this.report('Transcription',error);
       }
     }
+  }
+  async transcribe(audio,start,end,target,options,current,review,sourceTrack=null) {
+    const onPartial=text=>{
+      if(current() && text && !review){putTranscript(target,start,end,text,null,'partial');this.emit();}
+    };
+    const result=await this.infer('asr',audio,{...options,onPartial});
+    if(!current())return;
+    const row=putTranscript(target,start,end,result.text,result.language,'final',result.confidence ?? null,sourceTrack);
+    row.languageSource=result.languageSource || null;
+    if(!row.text)target.transcripts=target.transcripts.filter(item=>item!==row);
+    if(!review)this.emit();
   }
   async pause() {
     if(!['running','starting'].includes(this.session.status))return;
@@ -382,10 +415,22 @@ export class AudioStudio extends EventTarget {
     const profiles=new SessionSpeakers();
     source.reviewProgress=0;this.emit();
     try {
+      const width=AI_RATE*10;
+      const lookAhead=options.mode==='maximum' && navigator.hardwareConcurrency>=4 &&
+        (!navigator.deviceMemory || navigator.deviceMemory>=4) && this.canInfer('segment',options);
+      // A single future segmentation job can overlap the current embedding/ASR
+      // worker. A resolved envelope also handles rejection during cancellation.
+      const predict=offset=>lookAhead && offset<pcm.length ? this.infer('segment',pcm.subarray(offset,offset+width),options)
+        .then(result=>({result}),error=>({error})) : null;
+      let next=predict(0);
       for(let offset=0;offset<pcm.length;offset+=AI_RATE*10) {
         if(!current())return;
-        const chunk=pcm.subarray(offset,offset+AI_RATE*10);
-        await this.analyze(chunk,offset/AI_RATE,target,profiles,options,current,true);
+        const chunk=pcm.subarray(offset,offset+width);
+        const ready=await next;
+        if(!current())return;
+        if(ready?.error)throw ready.error;
+        next=predict(offset+width);
+        await this.analyze(chunk,offset/AI_RATE,target,profiles,options,current,true,ready?.result);
         if(!current())return;
         source.reviewProgress=(offset+chunk.length)/pcm.length;this.emit();await tick();
       }
