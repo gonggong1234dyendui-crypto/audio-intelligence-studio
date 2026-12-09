@@ -1,0 +1,743 @@
+{
+  "hardware": "Intel Core i7-8565U, eight logical CPUs, 16 GB RAM, Intel UHD Graphics 620; Windows",
+  "unit": "milliseconds unless otherwise stated",
+  "runs": {
+    "wasm": {
+      "environment": {
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "cores": 8,
+        "isolated": false,
+        "gpu": true,
+        "adapter": null
+      },
+      "fixture": "6930-75918-0000.wav",
+      "results": [
+        {
+          "id": "segmentation",
+          "language": "en",
+          "duration": 3.505,
+          "partialCount": 0,
+          "result": {
+            "frames": [
+              {
+                "start": 0,
+                "end": 3.4978932142632537,
+                "speakers": [
+                  1
+                ],
+                "probability": 0.9244073876070433
+              },
+              {
+                "start": 3.4978932142632537,
+                "end": 3.505,
+                "speakers": [],
+                "probability": 0.9749410330910586
+              }
+            ],
+            "localIds": true
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 1042.4000000953674,
+          "latencyMs": 364.59999990463257,
+          "rtf": 0.10402282450916764,
+          "fallback": null
+        },
+        {
+          "id": "embedding",
+          "language": "en",
+          "duration": 3.505,
+          "partialCount": 0,
+          "result": {
+            "dimension": 256,
+            "norm": 3.9172406854169415
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 951.5999999046326,
+          "latencyMs": 1109.3000001907349,
+          "rtf": 0.3164907275865149,
+          "fallback": null
+        },
+        {
+          "id": "whisper-tiny",
+          "language": "en",
+          "duration": 3.505,
+          "partialCount": 9,
+          "result": {
+            "text": "Concord returned to its place amidst the tents.",
+            "language": "en",
+            "languageSource": "selected"
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 2570.699999809265,
+          "latencyMs": 4130.199999809265,
+          "rtf": 1.178373751728749,
+          "fallback": null
+        },
+        {
+          "id": "whisper-tiny",
+          "language": "auto",
+          "duration": 3.505,
+          "partialCount": 9,
+          "result": {
+            "text": "Concord returned to its place amidst the tents.",
+            "language": "en",
+            "languageSource": "detected"
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 2570.699999809265,
+          "latencyMs": 6912.699999809265,
+          "rtf": 1.9722396575775365,
+          "fallback": null
+        },
+        {
+          "id": "whisper-base",
+          "language": "en",
+          "duration": 3.505,
+          "partialCount": 9,
+          "result": {
+            "text": "Concorde returned to its place amidst the tents.",
+            "language": "en",
+            "languageSource": "selected"
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 6040,
+          "latencyMs": 10282.39999961853,
+          "rtf": 2.9336376603761853,
+          "fallback": null
+        }
+      ],
+      "observedMethods": [
+        "GET"
+      ],
+      "requestCount": 36
+    },
+    "webgpu": {
+      "environment": {
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "cores": 8,
+        "isolated": false,
+        "gpu": true,
+        "adapter": {
+          "description": "",
+          "vendor": "intel",
+          "architecture": "gen-9"
+        }
+      },
+      "fixture": "6930-75918-0000.wav",
+      "results": [
+        {
+          "id": "segmentation",
+          "language": "en",
+          "duration": 3.505,
+          "partialCount": 0,
+          "result": {
+            "frames": [
+              {
+                "start": 0,
+                "end": 3.4978932142632537,
+                "speakers": [
+                  1
+                ],
+                "probability": 0.9244093236595349
+              },
+              {
+                "start": 3.4978932142632537,
+                "end": 3.505,
+                "speakers": [],
+                "probability": 0.9749419264264703
+              }
+            ],
+            "localIds": true
+          },
+          "backend": "webgpu",
+          "threads": 1,
+          "loadMs": 1621.9000000953674,
+          "latencyMs": 2956.7000002861023,
+          "rtf": 0.8435663338904714,
+          "fallback": null
+        },
+        {
+          "id": "embedding",
+          "language": "en",
+          "duration": 3.505,
+          "partialCount": 0,
+          "result": {
+            "dimension": 256,
+            "norm": 3.917240869699226
+          },
+          "backend": "webgpu",
+          "threads": 1,
+          "loadMs": 806.5,
+          "latencyMs": 2867.199999809265,
+          "rtf": 0.8180313836830999,
+          "fallback": null
+        },
+        {
+          "id": "whisper-tiny",
+          "language": "en",
+          "duration": 3.505,
+          "partialCount": 9,
+          "result": {
+            "text": "Concord returned to its place amidst the tents.",
+            "language": "en",
+            "languageSource": "selected"
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 2528.5,
+          "latencyMs": 6411.800000190735,
+          "rtf": 1.8293295292983551,
+          "fallback": "The Tiny 8-bit pack uses WASM. Its WebGPU output failed transcription validation."
+        },
+        {
+          "id": "whisper-tiny",
+          "language": "auto",
+          "duration": 3.505,
+          "partialCount": 9,
+          "result": {
+            "text": "Concord returned to its place amidst the tents.",
+            "language": "en",
+            "languageSource": "detected"
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 2528.5,
+          "latencyMs": 7070.5,
+          "rtf": 2.0172610556348074,
+          "fallback": "The Tiny 8-bit pack uses WASM. Its WebGPU output failed transcription validation."
+        },
+        {
+          "id": "whisper-base",
+          "language": "en",
+          "duration": 3.505,
+          "partialCount": 9,
+          "result": {
+            "text": "Concorde returned to its place amidst the tents.",
+            "language": "en",
+            "languageSource": "selected"
+          },
+          "backend": "webgpu",
+          "threads": 1,
+          "loadMs": 11654.900000095367,
+          "latencyMs": 13528.300000190735,
+          "rtf": 3.8597146933497104,
+          "fallback": null
+        }
+      ],
+      "observedMethods": [
+        "GET"
+      ],
+      "requestCount": 36
+    },
+    "wasm-isolated": {
+      "environment": {
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "cores": 8,
+        "isolated": true,
+        "gpu": true,
+        "adapter": null
+      },
+      "fixture": "6930-75918-0000.wav",
+      "results": [
+        {
+          "id": "segmentation",
+          "language": "en",
+          "duration": 3.505,
+          "partialCount": 0,
+          "result": {
+            "frames": [
+              {
+                "start": 0,
+                "end": 3.4978932142632537,
+                "speakers": [
+                  1
+                ],
+                "probability": 0.9244073876070433
+              },
+              {
+                "start": 3.4978932142632537,
+                "end": 3.505,
+                "speakers": [],
+                "probability": 0.9749410330910586
+              }
+            ],
+            "localIds": true
+          },
+          "backend": "wasm",
+          "threads": 4,
+          "loadMs": 2097.590000152588,
+          "latencyMs": 502.2300000190735,
+          "rtf": 0.14328958631071997,
+          "fallback": null
+        }
+      ],
+      "observedMethods": [
+        "GET"
+      ],
+      "requestCount": 21
+    },
+    "wasm-mandarin": {
+      "environment": {
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "cores": 8,
+        "isolated": false,
+        "gpu": true,
+        "adapter": null
+      },
+      "fixture": "mandarin.wav",
+      "results": [
+        {
+          "id": "whisper-tiny",
+          "language": "auto",
+          "duration": 5.44,
+          "partialCount": 13,
+          "result": {
+            "text": "今天天气很好我们正在测试于一时别",
+            "language": "zh",
+            "languageSource": "detected"
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 3444.5,
+          "latencyMs": 5509,
+          "rtf": 1.0126838235294118,
+          "fallback": null
+        },
+        {
+          "id": "whisper-base",
+          "language": "zh",
+          "duration": 5.44,
+          "partialCount": 14,
+          "result": {
+            "text": "今天天氣很好。我們正在測試語音識別。",
+            "language": "zh",
+            "languageSource": "selected"
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 4541.900000095367,
+          "latencyMs": 8703.199999809265,
+          "rtf": 1.599852941141409,
+          "fallback": null
+        }
+      ],
+      "observedMethods": [
+        "GET"
+      ],
+      "requestCount": 25
+    },
+    "wasm-separation": {
+      "environment": {
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "cores": 8,
+        "isolated": false,
+        "gpu": true,
+        "adapter": null
+      },
+      "fixture": "RMS-balanced mixture of 6930-75918-0000.wav and 2277-149896-0033.wav; 2.845 seconds",
+      "results": [
+        {
+          "id": "separation",
+          "durationSec": 2.845,
+          "baseline": [
+            0.35087699046376186,
+            0.3508769858167965
+          ],
+          "sisdr": [
+            [
+              -20.023430864248684,
+              12.99564206098637
+            ],
+            [
+              13.208691091286191,
+              -23.24904333800651
+            ]
+          ],
+          "improvement": 12.751289587996002,
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 4290.099999904633,
+          "latencyMs": 8771.299999713898,
+          "rtf": 3.083057996384498,
+          "fallback": null
+        }
+      ],
+      "observedMethods": [
+        "GET"
+      ],
+      "requestCount": 16
+    },
+    "webgpu-separation": {
+      "environment": {
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "cores": 8,
+        "isolated": false,
+        "gpu": true,
+        "adapter": {
+          "description": "",
+          "vendor": "intel",
+          "architecture": "gen-9"
+        }
+      },
+      "fixture": "RMS-balanced mixture of 6930-75918-0000.wav and 2277-149896-0033.wav; 2.845 seconds",
+      "results": [
+        {
+          "id": "separation",
+          "durationSec": 2.845,
+          "baseline": [
+            0.35087699046376186,
+            0.3508769858167965
+          ],
+          "sisdr": [
+            [
+              -20.04462960511939,
+              13.000795261887886
+            ],
+            [
+              13.21764815175452,
+              -23.273226423720132
+            ]
+          ],
+          "improvement": 12.758344718680924,
+          "backend": "webgpu",
+          "threads": 1,
+          "loadMs": 3484.199999809265,
+          "latencyMs": 6596.300000190735,
+          "rtf": 2.3185588752867257,
+          "fallback": null
+        }
+      ],
+      "observedMethods": [
+        "GET"
+      ],
+      "requestCount": 17
+    },
+    "wasm-storage": {
+      "environment": {
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "cores": 8,
+        "isolated": false,
+        "gpu": true,
+        "adapter": null
+      },
+      "fixture": "Pyannote segmentation model data",
+      "results": [
+        {
+          "test": "Both sources unavailable",
+          "passed": true
+        },
+        {
+          "test": "Actual Hugging Face CORS failover",
+          "passed": true
+        },
+        {
+          "test": "Reuse with all fetches disabled",
+          "passed": true
+        },
+        {
+          "test": "Cache detection in a new manager",
+          "passed": true
+        },
+        {
+          "test": "Same-length corrupt model with preserved header detected and repaired",
+          "passed": true
+        },
+        {
+          "test": "Delete installed model",
+          "passed": true
+        },
+        {
+          "test": "Insufficient allocated quota",
+          "passed": true
+        },
+        {
+          "test": "Pause in transfer, then resume using byte range",
+          "passed": true
+        },
+        {
+          "test": "Changed revision can be recognized and replaced",
+          "passed": true
+        },
+        {
+          "test": "Queued job can be cancelled",
+          "passed": true
+        }
+      ],
+      "observedMethods": [
+        "GET"
+      ],
+      "requestCount": 20
+    },
+    "webgpu-fallback": {
+      "environment": {
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "cores": 8,
+        "isolated": false,
+        "gpu": true,
+        "adapter": {
+          "description": "",
+          "vendor": "intel",
+          "architecture": "gen-9"
+        }
+      },
+      "fixture": "6930-75918-0000.wav",
+      "results": [
+        {
+          "id": "segmentation",
+          "language": "en",
+          "duration": 3.505,
+          "partialCount": 1,
+          "result": {
+            "frames": [
+              {
+                "start": 0,
+                "end": 3.4978932142632537,
+                "speakers": [
+                  1
+                ],
+                "probability": 0.9244073876070433
+              },
+              {
+                "start": 3.4978932142632537,
+                "end": 3.505,
+                "speakers": [],
+                "probability": 0.9749410330910586
+              }
+            ],
+            "localIds": true
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 1959.1999998092651,
+          "latencyMs": 524.1000003814697,
+          "rtf": 0.1495292440460684,
+          "fallback": "WebGPU failed. Using WASM. no available backend found. ERR: [webgpu] Error: Injected device creation failure."
+        }
+      ],
+      "observedMethods": [
+        "GET"
+      ],
+      "requestCount": 25
+    },
+    "webgpu-run-failure": {
+      "environment": {
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "cores": 8,
+        "isolated": false,
+        "gpu": true,
+        "adapter": {
+          "description": "",
+          "vendor": "intel",
+          "architecture": "gen-9"
+        }
+      },
+      "fixture": "6930-75918-0000.wav",
+      "results": [
+        {
+          "id": "segmentation",
+          "language": "en",
+          "duration": 3.505,
+          "partialCount": 1,
+          "result": {
+            "frames": [
+              {
+                "start": 0,
+                "end": 3.4978932142632537,
+                "speakers": [
+                  1
+                ],
+                "probability": 0.9244073876070433
+              },
+              {
+                "start": 3.4978932142632537,
+                "end": 3.505,
+                "speakers": [],
+                "probability": 0.9749410330910586
+              }
+            ],
+            "localIds": true
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 1861.5,
+          "latencyMs": 633.5999999046326,
+          "rtf": 0.18077032807550145,
+          "fallback": "WebGPU failed. Using WASM. Injected inference failure."
+        }
+      ],
+      "observedMethods": [
+        "GET"
+      ],
+      "requestCount": 25
+    },
+    "firefox": {
+      "environment": {
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0",
+        "gpu": false,
+        "isolated": false
+      },
+      "fixture": "6930-75918-0000.wav",
+      "results": [
+        {
+          "id": "segmentation",
+          "result": {
+            "frames": [
+              {
+                "start": 0,
+                "end": 3.4978932142632537,
+                "speakers": [
+                  1
+                ],
+                "probability": 0.9244073051056824
+              },
+              {
+                "start": 3.4978932142632537,
+                "end": 3.505,
+                "speakers": [],
+                "probability": 0.9749410120637111
+              }
+            ],
+            "localIds": true
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 2430,
+          "latencyMs": 432,
+          "rtf": 0.12325249643366619,
+          "fallback": null
+        },
+        {
+          "id": "embedding",
+          "result": {
+            "dimension": 256
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 2197,
+          "latencyMs": 2944,
+          "rtf": 0.8399429386590584,
+          "fallback": null
+        },
+        {
+          "id": "whisper-tiny",
+          "result": {
+            "text": "Concord returned to its place amidst the tents.",
+            "language": "en",
+            "languageSource": "selected"
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 5838,
+          "latencyMs": 6932,
+          "rtf": 1.9777460770328104,
+          "fallback": null
+        },
+        {
+          "id": "whisper-base",
+          "result": {
+            "text": "Concorde returned to its place amidst the tents.",
+            "language": "en",
+            "languageSource": "selected"
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 9610,
+          "latencyMs": 16352,
+          "rtf": 4.6653352353780315,
+          "fallback": null
+        }
+      ],
+      "observedMethods": [
+        "GET"
+      ],
+      "requestCount": 59
+    },
+    "webkit": {
+      "environment": {
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+        "gpu": false,
+        "isolated": false
+      },
+      "fixture": "6930-75918-0000.wav",
+      "results": [
+        {
+          "id": "segmentation",
+          "result": {
+            "frames": [
+              {
+                "start": 0,
+                "end": 3.4978932142632537,
+                "speakers": [
+                  1
+                ],
+                "probability": 0.9244070765784144
+              },
+              {
+                "start": 3.4978932142632537,
+                "end": 3.505,
+                "speakers": [],
+                "probability": 0.9749408110635251
+              }
+            ],
+            "localIds": true
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 796,
+          "latencyMs": 237,
+          "rtf": 0.06761768901569187,
+          "fallback": null
+        },
+        {
+          "id": "embedding",
+          "result": {
+            "dimension": 256
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 970,
+          "latencyMs": 958,
+          "rtf": 0.2733238231098431,
+          "fallback": null
+        },
+        {
+          "id": "whisper-tiny",
+          "result": {
+            "text": "Concord return to its place amidst the tents.",
+            "language": "en",
+            "languageSource": "selected"
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 4716,
+          "latencyMs": 5258,
+          "rtf": 1.5001426533523539,
+          "fallback": null
+        },
+        {
+          "id": "whisper-base",
+          "result": {
+            "text": "Concorde returned to its place amidst the tents.",
+            "language": "en",
+            "languageSource": "selected"
+          },
+          "backend": "wasm",
+          "threads": 1,
+          "loadMs": 11073,
+          "latencyMs": 14302,
+          "rtf": 4.080456490727532,
+          "fallback": null
+        }
+      ],
+      "observedMethods": [
+        "GET"
+      ],
+      "requestCount": 58
+    }
+  }
+}
