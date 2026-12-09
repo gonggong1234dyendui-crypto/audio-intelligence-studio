@@ -10,10 +10,16 @@ export function reviewPanel(studio, run, notify, showTimeline) {
   let filterKey = null;
   const editable = () => studio.session.status === 'stopped' && !studio.session.finalizing && studio.session.reviewProgress==null;
   const speakers = () => studio.session.stats?.speakers || [];
-  function finish(dialog) { dialog.close(); dialog.remove(); editor = null; render(); }
   function edit(kind, item) {
     if (!editable()) { notify('Stop the session before editing its results.'); return; }
     const dialog = node('dialog', null, 'edit-dialog');
+    function finish(saved=false) {
+      dialog.close(); dialog.remove(); editor=null;
+      if(!saved) return;
+      render(true);
+      const action=document.querySelector('[data-edit-id="'+CSS.escape(item.id)+'"]');
+      (action || $(kind==='region'?'timeline-filter':'transcript-search'))?.focus({preventScroll:true});
+    }
     const heading = node('h2', kind === 'region' ? 'Review interval' : 'Edit transcript');
     dialog.setAttribute('aria-label',heading.textContent);
     const form = node('form');
@@ -32,7 +38,7 @@ export function reviewPanel(studio, run, notify, showTimeline) {
     const actions = node('div',null,'action-row');
     const commit = node('button','Save changes','primary-button');
     commit.type = 'submit';
-    actions.append(commit,button('Cancel',()=>finish(dialog)));
+    actions.append(commit,button('Cancel',()=>finish()));
     form.append(actions);
     form.addEventListener('submit',event=>{
       event.preventDefault();
@@ -42,11 +48,11 @@ export function reviewPanel(studio, run, notify, showTimeline) {
           await studio.editTranscript(item.id,text.value);
           await studio.assignTranscript(item.id,id);
         } else await studio.assignRegion(item.id,id);
-        finish(dialog);
+        finish(true);
       });
     });
     if (kind === 'region' && item.kind !== 'quiet') {
-      actions.append(button('Split to new speaker',()=>run(async()=>{ await studio.splitSpeaker(item.id); finish(dialog); })));
+      actions.append(button('Split to new speaker',()=>run(async()=>{ await studio.splitSpeaker(item.id); finish(true); })));
     }
     dialog.addEventListener('cancel',()=>{editor=null; dialog.remove();});
     dialog.append(form); document.body.append(dialog); editor=dialog; dialog.showModal();
@@ -105,7 +111,10 @@ export function reviewPanel(studio, run, notify, showTimeline) {
         const lang=item.language ? item.language+(item.languageSource?' ('+item.languageSource+')':'') : null;
         head.append(button(time(item.start),()=>go(item.start)),node('strong',labelSpeaker(item.speaker)),node('span',[item.status,lang,item.overlap && 'Overlap',item.separated && 'Estimated source '+item.sourceTrack,Number.isFinite(item.confidence) && ('Confidence '+(100*item.confidence).toFixed(0)+'%')].filter(Boolean).join(' · ')));
         row.append(head,node('p',item.text));
-        if (editable()) row.append(button('Edit transcript',()=>edit('transcript',item)));
+        if (editable()) {
+          const action=button('Edit transcript',()=>edit('transcript',item));
+          action.dataset.editId=item.id;row.append(action);
+        }
         fragment.append(row);
       }
       if (!entries.length) fragment.append(node('p',s.transcripts.length ? 'No matching transcript.' : 'Transcripts appear after a speech model processes audio.','empty-state'));
@@ -146,7 +155,10 @@ export function reviewPanel(studio, run, notify, showTimeline) {
         const row=node('div',null,'region-row');
         row.classList.toggle('selected',focusedTime!==null && r.start<=focusedTime && r.end>focusedTime);
         row.append(node('span',timelineTime(r.start)+'–'+timelineTime(r.end),'mono'),node('strong',r.kind==='quiet'?'Quiet':r.kind),node('span',r.speakers?.length ? [...r.speakers.map(labelSpeaker),...(hasUnassignedVoice(r)?['Unknown speaker']:[])].join(' + ') : r.kind==='quiet' ? '—' : 'Unknown speaker'));
-        if (editable() && r.kind!=='quiet') row.append(button('Review',()=>edit('region',r)));
+        if (editable() && r.kind!=='quiet') {
+          const action=button('Review',()=>edit('region',r));
+          action.dataset.editId=r.id;row.append(action);
+        }
         fragment.append(row);
       }
       if (!visible.length) fragment.append(node('p',s.regions.length ? 'No matching intervals in this range.' : 'The timeline starts with your first input.','empty-state'));
