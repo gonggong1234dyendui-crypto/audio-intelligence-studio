@@ -2,7 +2,7 @@ import {AI_RATE, Resampler, concatPCM} from './dsp.js';
 import {decodeWave} from './wav.js';
 import {SessionSpeakers, classifyWindow, signalRegions, utterances} from './diarization.js';
 import {emptySession, region, appendRegion, replaceRange, statistics, updateSession,
-  putTranscript, newSpeakerId, changeSpeaker} from './session.js';
+  putTranscript, newSpeakerId, changeSpeaker, preserveReviewedText} from './session.js';
 export {exportSession,speakerLabel} from './session.js';
 
 function mixChannels(buffer,start,end) {
@@ -253,7 +253,9 @@ export class AudioStudio extends EventTarget {
       this.queue.shift(); // Release the oldest unstarted interval; continue with recent audio.
       this.session.performance.skipped++;this.notice('Inference is behind. A window was left unclassified. Retained or imported audio can be reviewed after stopping.');
     }
-    this.queue.push({pcm,start}); this.runQueue();
+    this.queue.push({pcm,start});
+    this.session.performance.queue=this.queue.length+(this.pumpPromise?1:0);
+    this.runQueue();
   }
   runQueue() {
     if(this.pumpPromise || !this.queue.length || this.session.status==='paused')return this.pumpPromise;
@@ -284,6 +286,10 @@ export class AudioStudio extends EventTarget {
         groups=await classifyWindow({infer:this.infer,canInfer:this.canInfer,pcm,start,options,session:target,profiles,current,segmentation,
           report:(stage,error)=>{if(current())this.report(stage,error);}});
       } catch(error) {if(review)throw error;if(current())this.report('Speech segmentation',error);}
+    }else if(review && target.regions.length){
+      const retained=target.regions.filter(r=>r.end>start && r.start<end)
+        .map(r=>({...r,start:Math.max(start,r.start),end:Math.min(end,r.end)}));
+      if(retained.length)groups=retained;
     }
     if(!current())return;
     target.regions=replaceRange(target.regions,start,end,groups);
@@ -410,7 +416,8 @@ export class AudioStudio extends EventTarget {
     if(!this.session.canReview)throw new Error('Review requires an imported file or explicitly retained recording.');
     const pcm=this.reviewPCM();
     if(!pcm?.length)throw new Error('There is no retained session audio to review.');
-    const source=this.session, target={...source,regions:[],transcripts:[]};
+    const source=this.session, target={...source,
+      regions:this.canInfer('segment',options)?[]:source.regions.map(r=>({...r,speakers:[...r.speakers]})),transcripts:[]};
     const token=++this.reviewToken, current=()=>this.reviewToken===token;
     const profiles=new SessionSpeakers();
     source.reviewProgress=0;this.emit();
@@ -439,11 +446,7 @@ export class AudioStudio extends EventTarget {
       for(const item of source.regions.filter(r=>r.method==='Manual'))
         target.regions=replaceRange(target.regions,item.start,item.end,[{...item}],false);
       if(!this.canInfer('asr',options))target.transcripts=source.transcripts;
-      else for(const row of source.transcripts.filter(r=>r.edited || r.manualSpeaker)) {
-        target.transcripts=target.transcripts.filter(item=>item.end<=row.start || item.start>=row.end);
-        target.transcripts.push({...row});
-      }
-      target.transcripts.sort((a,b)=>a.start-b.start);
+      else target.transcripts=preserveReviewedText(source.transcripts,target.transcripts);
       source.regions=target.regions;source.transcripts=target.transcripts;updateSession(source);
     }finally{
       profiles.clear();pcm.fill(0);

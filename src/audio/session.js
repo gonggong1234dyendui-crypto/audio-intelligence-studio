@@ -127,6 +127,18 @@ export function newSpeakerId(session, allocated = []) {
   return highest+1;
 }
 
+export function preserveReviewedText(previous, regenerated) {
+  const corrected=previous.filter(row=>row.edited || row.manualSpeaker);
+  // Source A/B ordering belongs to one separation window. Freeze the pair
+  // together when a reviewer has edited one of its hypotheses.
+  const revisedPairs=new Set(corrected.filter(row=>row.sourceTrack).map(row=>row.start+'-'+row.end));
+  const frozen=previous.filter(row=>row.edited || row.manualSpeaker ||
+    (row.sourceTrack && revisedPairs.has(row.start+'-'+row.end)));
+  const next=regenerated.filter(r=>!frozen.some(p=>r.start<p.end && r.end>p.start));
+  next.push(...frozen.map(row=>({...row})));
+  return next.sort((a,b)=>a.start-b.start);
+}
+
 export function changeSpeaker(session, from, to) {
   if (!Number.isInteger(from) || from < 1 || !Number.isInteger(to) || to < 1 || from === to)
     throw new Error('Select two different speaker IDs to merge.');
