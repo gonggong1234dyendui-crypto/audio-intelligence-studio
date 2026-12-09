@@ -1,0 +1,271 @@
+{
+  "schema": 1,
+  "mode": "full",
+  "run_id": "91672cff22f04f208f7402794929213c",
+  "environment": "Windows desktop, Microsoft Edge 158.0.4370.61 headless, CDP and Playwright keyboard/pointer input. CSS viewports are emulated. Local non-isolated production build at a project subpath. No physical mobile device in this design review.",
+  "brief": {
+    "content": "Maximum performance, WASM CPU, English, automatic model downloads off, microphone off, consent, and unknown capability values.",
+    "task": "Set up a private local session, open the workstation and analyze a selected audio source.",
+    "edge": "A long mode label and a missing GPU adapter on a narrow screen could separate a backend setting from its primary action."
+  },
+  "question": "Which order keeps the mode, backend and microphone state visible while configuring a session?",
+  "reject_if": "Reject a readiness-first layout if focusing the backend scrolls the microphone status offscreen before the session starts.",
+  "directions": [
+    {
+      "id": "form-first",
+      "difference": "Title, configuration, device readiness. A two-column layout collapses into the same reading order.",
+      "prototype": {
+        "path": "files/form-first.html",
+        "sha256": "4d0a0228cbde5a8664810adefd1b959ad19c45e9c86500438957f37a667b0fdb",
+        "run_id": "91672cff22f04f208f7402794929213c"
+      }
+    },
+    {
+      "id": "readiness-first",
+      "difference": "Device readiness is grouped with the title before setup on narrow screens.",
+      "prototype": {
+        "path": "files/readiness-first.html",
+        "sha256": "3477463ee5f2d665797dc0b7039ca49bdc6aa682ee217a8da5a2b4bd4dc9455b",
+        "run_id": "91672cff22f04f208f7402794929213c"
+      }
+    }
+  ],
+  "decision": {
+    "via": "authorized",
+    "asked": false,
+    "response": null,
+    "signal": "The user delegated layout, visual styling and other design choices.",
+    "recommended": "form-first",
+    "reason": "Focusing the backend in the readiness-first slice scrolled both the header and microphone state offscreen at 390 pixels. The form-first slice kept both visible.",
+    "selected": "form-first"
+  },
+  "trial": {
+    "changed": "Selected Maximum performance and WASM, focused the backend, then entered the workstation in each slice at 390 by 740.",
+    "conclusion": "Use configuration before capability details. Keep microphone state in the sticky live header. Use a tinted border and native selected state for the whole profile label. Reserve motion for measured signals."
+  },
+  "handoff": {
+    "order": "Persistent microphone status, session heading, processing profile, backend, recognition language, download switch, enter or use reference audio, device readiness and privacy.",
+    "states": "Initialization, successful local session, missing model, consent required, active reference file, pause, stop, review.",
+    "responsive": "Desktop navigation rail becomes top navigation. The form precedes capabilities on narrow screens. Signal monitor and input share a row on desktop and stack on mobile.",
+    "preserve": "Render the original, labeled illustration separately from data. A signal plot starts from actual PCM. Keep transport beside the signal canvas, consent beside input, and controls in DOM reading order.",
+    "flexible": "Local system fonts, measured canvas resolution, wrapping detail rows and the mobile breakpoint can adapt to available width.",
+    "acceptance": "Set Maximum performance and WASM with the keyboard, enter, try an unconsented microphone, return to setup, start the reference file, pause, resume, stop and open review.",
+    "open": [
+      "Physical iOS and Android interaction, assistive-technology review and human usability testing remain outside this design run."
+    ]
+  },
+  "checks": [
+    {
+      "stage": "prototype",
+      "direction": "form-first",
+      "state": "Maximum performance and WASM",
+      "viewport": [
+        390,
+        740
+      ],
+      "visual": {
+        "status": "reviewed",
+        "outcome": "pass",
+        "screenshot": {
+          "path": "files/form-first.png",
+          "sha256": "6bff6ba51f9a485eec98543030ed9ff17bd5461d6f916919cbf00549b10ba83b",
+          "run_id": "91672cff22f04f208f7402794929213c"
+        },
+        "observer": "Design implementer, visual self-review of browser screenshots",
+        "observation": "Header and microphone state remain visible above the long mode label and the entry action."
+      },
+      "behavior": {
+        "action": "Select Maximum performance and WASM, focus backend, and click Enter.",
+        "method": "browser",
+        "outcome": "pass",
+        "detail": "The mode note updated. The endpoint read Workstation ready."
+      }
+    },
+    {
+      "stage": "prototype",
+      "direction": "readiness-first",
+      "state": "Maximum performance and WASM",
+      "viewport": [
+        390,
+        740
+      ],
+      "visual": {
+        "status": "reviewed",
+        "outcome": "issue",
+        "screenshot": {
+          "path": "files/readiness-first.png",
+          "sha256": "a0317401dedb1c01c9d059fccbaf995d3ce47d8ab5ca450a2b426c12527469c3",
+          "run_id": "91672cff22f04f208f7402794929213c"
+        },
+        "observer": "Design implementer, visual self-review of browser screenshots",
+        "observation": "Focusing the backend scrolled the header and microphone badge off the top."
+      },
+      "behavior": {
+        "action": "Select Maximum performance and WASM, focus backend, and click Enter.",
+        "method": "browser",
+        "outcome": "pass",
+        "detail": "The endpoint read Workstation ready."
+      }
+    },
+    {
+      "stage": "implementation",
+      "direction": "form-first",
+      "state": "Desktop setup with real readiness values",
+      "viewport": [
+        1440,
+        960
+      ],
+      "visual": {
+        "status": "reviewed",
+        "outcome": "pass",
+        "screenshot": {
+          "path": "files/final-setup-1440.png",
+          "sha256": "ead130bad8611b9fb0cb8d10375f9ac8993d2cbd3e885cd672bd7523f6577d58",
+          "run_id": "91672cff22f04f208f7402794929213c"
+        },
+        "observer": "Design implementer, visual self-review of browser screenshots",
+        "observation": "Both profiles and the primary action appear in one panel; device status aligns in a separate column. The decorative wave is labeled as an illustration."
+      },
+      "behavior": {
+        "action": "Toggle both native radios and toggle automatic downloads on and off.",
+        "method": "browser",
+        "outcome": "pass",
+        "detail": "Each native input accepted the click directly; Efficiency and downloads off were restored."
+      }
+    },
+    {
+      "stage": "implementation",
+      "direction": "form-first",
+      "state": "Maximum performance and WASM with entry focused",
+      "viewport": [
+        390,
+        740
+      ],
+      "visual": {
+        "status": "reviewed",
+        "outcome": "pass",
+        "screenshot": {
+          "path": "files/final-implementation-mobile-focus.png",
+          "sha256": "09dd6360406f303cfd2d24062aafad8df815740710396d12c33921f36093922d",
+          "run_id": "91672cff22f04f208f7402794929213c"
+        },
+        "observer": "Design implementer, visual self-review of browser screenshots",
+        "observation": "The full focus outline fits around Enter workstation and the sticky Microphone off indicator is visible above both settings."
+      },
+      "behavior": {
+        "action": "Tab from backend through language and downloads to Enter workstation; press Enter.",
+        "method": "keyboard",
+        "outcome": "pass",
+        "detail": "Focus order was language, auto-download, enter-studio. Enter opened Workstation."
+      }
+    },
+    {
+      "stage": "implementation",
+      "direction": "form-first",
+      "state": "Microphone consent required",
+      "viewport": [
+        390,
+        740
+      ],
+      "visual": {
+        "status": "reviewed",
+        "outcome": "pass",
+        "screenshot": {
+          "path": "files/final-implementation-mobile-consent.png",
+          "sha256": "2d3476b0b3bb166c339a7b4df3ae9ca8d35e30440704823c787f2bf0aab53d32",
+          "run_id": "91672cff22f04f208f7402794929213c"
+        },
+        "observer": "Design implementer, visual self-review of browser screenshots",
+        "observation": "The consent message remains visible under the Microphone off indicator while the native consent checkbox is in view."
+      },
+      "behavior": {
+        "action": "Start microphone with consent unchecked.",
+        "method": "browser",
+        "outcome": "pass",
+        "detail": "The page reported that participant consent is required. The microphone remained off."
+      }
+    },
+    {
+      "stage": "implementation",
+      "direction": "form-first",
+      "state": "Bundled reference file running",
+      "viewport": [
+        1280,
+        800
+      ],
+      "visual": {
+        "status": "reviewed",
+        "outcome": "pass",
+        "screenshot": {
+          "path": "files/final-implementation-session.png",
+          "sha256": "073fd1ed6a4cf45e40cc9b0ef4c66fe14a76fc2926ecb7501df97d07a15ebfcd",
+          "run_id": "91672cff22f04f208f7402794929213c"
+        },
+        "observer": "Design implementer, visual self-review of browser screenshots",
+        "observation": "The real waveform, elapsed time, RMS measurement, peak indicator and nearby transport are visible together. The top bar reports Microphone off while reading a local audio file."
+      },
+      "behavior": {
+        "action": "Choose reference audio, change plot, pause, resume, stop and open review.",
+        "method": "browser",
+        "outcome": "pass",
+        "detail": "The app labeled the source Two readers, produced dBFS readings, entered paused/running states and populated session statistics."
+      }
+    },
+    {
+      "stage": "implementation",
+      "direction": "form-first",
+      "state": "Model manager with long revisions",
+      "viewport": [
+        390,
+        740
+      ],
+      "visual": {
+        "status": "reviewed",
+        "outcome": "pass",
+        "screenshot": {
+          "path": "files/final-models-390.png",
+          "sha256": "440c0c59a403f11a650ab2e1b9110dcb49f9934bfe17a5ada6e214e76aa6650a",
+          "run_id": "91672cff22f04f208f7402794929213c"
+        },
+        "observer": "Design implementer, visual self-review of browser screenshots",
+        "observation": "Revision strings and model sizes wrap within their rows. The download button stays inside each model panel."
+      },
+      "behavior": {
+        "action": "Open Model manager and inspect native geometry at 320, 390, 1024 and 1440 widths.",
+        "method": "browser",
+        "outcome": "pass",
+        "detail": "All four model rows rendered and document width stayed within the viewport at each width."
+      }
+    },
+    {
+      "stage": "implementation",
+      "direction": "form-first",
+      "state": "Two readers, completed local WASM session review",
+      "viewport": [
+        390,
+        844
+      ],
+      "visual": {
+        "status": "reviewed",
+        "outcome": "pass",
+        "screenshot": {
+          "path": "files/speaker-timeline.png",
+          "sha256": "65d0050778045ea676f88f65e49753481899ab73df11463f0b0298143541018b",
+          "run_id": "91672cff22f04f208f7402794929213c"
+        },
+        "observer": "Design implementer, visual self-review of a component crop from the browser",
+        "observation": "The two speaker lanes share an orange overlap band. Their other speaking intervals and transcript markers appear against the same 0 to 14 second ruler."
+      },
+      "behavior": {
+        "action": "Use the keyboard to select the first transcript marker. Filter to Speaker 001, then filter to overlap.",
+        "method": "keyboard",
+        "outcome": "pass",
+        "detail": "The 0.90 second marker selected its containing interval. The single-speaker filter retained Speaker 001 markers, hid Speaker 002, and showed the shared overlap from 9.62 to 10.64 seconds."
+      }
+    }
+  ],
+  "review": {
+    "context": "self",
+    "note": "The design implementer opened real browser screenshots, inspected the selected prototype against the compiled UI and repeated the setup path after correcting the native switch hitbox. The parent agent independently caught the switch issue. No human or blind design review was conducted."
+  }
+}

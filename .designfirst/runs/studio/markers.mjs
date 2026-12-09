@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {resolve} from 'node:path';
+import {writeFile} from 'node:fs/promises';
+import {serveBuild} from '../../../tests/site-server.mjs';
+const evidence=resolve('.designfirst/runs/studio');
+process.chdir('.local/timeline-work');
+const site=await serveBuild();
+const browser=await chromium.launch({channel:'msedge',headless:true,args:['--edge-skip-compat-layer-relaunch','--disable-gpu','--disable-webgpu']});
+const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
+const ids = id=>page.locator('#'+id);
+const errors=[];page.on('console',msg=>{if(msg.type()==='error')console.log(msg.text().slice(0,180))});
+const progress=setInterval(async()=>console.log('Trace',await page.locator('#view-title, #transport-state, #status-message, .state-label').allTextContents().catch(()=>[])),18000);
+page.on('pageerror',e=>errors.push(e.message));
+try{
+ await page.goto(site.url);await ids('backend').selectOption('wasm');await ids('auto-download').check();await ids('enter-studio').click();
+ await page.locator('.nav-link[data-open="models"]').click();
+ await page.waitForFunction(()=>[...document.querySelectorAll('.state-label')].filter(r=>r.textContent==='Ready').length===3,undefined,{timeout:150000});
+ await page.locator('.nav-link[data-open="session"]').click();await ids('session-demo').click();
+ await page.waitForFunction(()=>document.querySelector('#transport-state').textContent==='Stopped',undefined,{timeout:120000});
+ await page.locator('.nav-link[data-open="review"]').click();await ids('timeline-marker').waitFor({state:'visible'});
+ const rows=await page.locator('.plot-row .plot-label').allTextContents();assert.ok(rows.includes('Speaker 001')&&rows.includes('Speaker 002'));
+ await ids('timeline-marker').focus();const first=await ids('timeline-marker').locator('option').nth(1).innerText();
+ await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
+ const selected=await page.locator('.region-row.selected').innerText();assert.ok(selected);
+ await ids('timeline-speaker').selectOption('1');
+ const one=await page.locator('.plot-row .plot-label').allTextContents();assert.ok(one.includes('Speaker 001')&&!one.includes('Speaker 002'));
+ await ids('timeline-marker').focus();const matches=await ids('timeline-marker').locator('option').allTextContents();assert.ok(matches.slice(1).every(t=>t.includes('Speaker 001')));
+ await ids('timeline-filter').selectOption('overlap');
+ const overlap=await page.locator('.region-row').allTextContents();assert.ok(overlap.length>0&&overlap.every(t=>t.includes('overlap')));
+ await ids('timeline-filter').selectOption('all');await ids('timeline-speaker').selectOption('all');
+ await ids('timeline-list').scrollIntoViewIfNeeded();await page.locator('.review-plot').screenshot({path:evidence+'/speaker-timeline.png'});
+ const results={rows,marker:first,selected,filteredRows:one,speakerOneMarkers:matches.slice(1),overlapIntervals:overlap,overflow:await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),errors};
+ console.log(results);assert.equal(results.overflow,false);assert.deepEqual(errors,[]);
+ await writeFile(evidence+'/speaker-timeline.json',JSON.stringify(results,null,2));
+}finally {clearInterval(progress);await browser.close();await site.close();}

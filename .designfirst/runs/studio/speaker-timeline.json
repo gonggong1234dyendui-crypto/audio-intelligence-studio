@@ -1,0 +1,25 @@
+{
+  "rows": [
+    "Time",
+    "Activity",
+    "Speaker 001",
+    "Speaker 002",
+    "Transcripts"
+  ],
+  "marker": "00:00.90 · Speaker 001 · final · Concord return to its place amidst the tents.",
+  "selected": "00:00.00–00:01.02\nQuiet\n—",
+  "filteredRows": [
+    "Time",
+    "Activity",
+    "Speaker 001",
+    "Transcripts"
+  ],
+  "speakerOneMarkers": [
+    "00:00.90 · Speaker 001 · final · Concord return to its place amidst the tents."
+  ],
+  "overlapIntervals": [
+    "00:09.62–00:10.64overlapSpeaker 001 + Speaker 002Review"
+  ],
+  "overflow": false,
+  "errors": []
+}

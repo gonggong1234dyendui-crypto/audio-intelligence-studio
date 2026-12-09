@@ -1,0 +1,26 @@
+import {spawn} from 'node:child_process';
+import {mkdtemp,writeFile} from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+const executable='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const profile=await mkdtemp(path.join(os.tmpdir(),'audio-design-'));
+const child=spawn(executable,['--edge-skip-compat-layer-relaunch','--headless=new','--disable-gpu','--disable-extensions','--no-first-run','--no-default-browser-check','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{windowsHide:true,stdio:['ignore','ignore','pipe']});
+let endpoint='';
+let resolvePort;
+const started=new Promise(r=>resolvePort=r);
+child.stderr.on('data',d=>{const m=d.toString().match(/DevTools listening on (ws:\/\/[^\s]+)/); if(m){endpoint=m[1]; resolvePort()}});
+await Promise.race([started,new Promise((_,reject)=>{const id=setTimeout(()=>reject(Error('Browser startup timed out')),20000);id.unref()})]);
+const target=(await fetch('http://'+new URL(endpoint).host+'/json/list').then(r=>r.json())).find(t=>t.type==='page');
+const socket=new WebSocket(target.webSocketDebuggerUrl);
+await new Promise(r=>socket.onopen=r);
+const requests=new Map();let id=0;
+socket.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&requests.has(d.id)){const [ok,bad]=requests.get(d.id);requests.delete(d.id);d.error?bad(Error(d.error.message)):ok(d.result)}};
+export const send=(method,params={})=>new Promise((ok,bad)=>{requests.set(++id,[ok,bad]);socket.send(JSON.stringify({id,method,params}))});
+export const evalJS=async(expression)=>{const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
+export const pause=ms=>new Promise(r=>setTimeout(r,ms));
+export const open=async(file,w,h)=>{await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:/^https?:/.test(file)?file:pathToFileURL(path.resolve(file)).href});await pause(500)};
+export const capture=async(file)=>writeFile(file,Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+export const key=async(key)=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key,code:key,windowsVirtualKeyCode:({Tab:9,Enter:13,Space:32})[key]});await send('Input.dispatchKeyEvent',{type:'keyUp',key,code:key})};
+export const close=async()=>{await send('Browser.close').catch(()=>{});socket.close();child.kill()};
+
