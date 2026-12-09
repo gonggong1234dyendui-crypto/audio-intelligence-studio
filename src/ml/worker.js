@@ -52,6 +52,10 @@ async function load(backend,mode){
       runtime.AutoTokenizer.from_pretrained(repo,options),runtime.AutoProcessor.from_pretrained(repo,options)
     ]);
     engine={tokenizer,processor,model:await runtime.WhisperForConditionalGeneration.from_pretrained(repo,options)};
+  } else if(model.id==='separation'){
+    engine={model:await runtime.PreTrainedModel.from_pretrained(repo,{
+      ...options,config:{model_type:'custom'},subfolder:'',model_file_name:'convtasnet_sepnoisy_16k'
+    })};
   } else {
     const isSeg=model.id==='segmentation';
     const processor=await (isSeg?runtime.AutoProcessor:runtime.AutoFeatureExtractor).from_pretrained(repo,options);
@@ -117,6 +121,17 @@ async function execute(job){
   const {audio,kind,runId,options}=job;
   if(kind==='asr') return recognize(audio,options.language||'en',runId);
   if(kind==='segment') return segment(audio);
+  if(kind==='separate'){
+    const input=new runtime.Tensor('float32',audio,[1,audio.length]);
+    const output=await engine.model({mixture:input});
+    const tensor=Object.values(output)[0], stride=tensor.dims[2];
+    if(tensor.dims.length!==3||tensor.dims[1]!==2||!stride) throw Error('Unexpected separator output.');
+    const count=Math.min(stride,audio.length);
+    const sources=[tensor.data.slice(0,count),tensor.data.slice(stride,stride+count)];
+    if(sources.some(pcm=>!pcm.every(Number.isFinite))) throw Error('The separator returned invalid audio.');
+    tensor.dispose?.();input.dispose?.();
+    return {sources};
+  }
   const inputs=await engine.processor(audio);
   const result=await engine.model(inputs);
   const vector=result.embeddings||result.last_hidden_state||Object.values(result)[0];

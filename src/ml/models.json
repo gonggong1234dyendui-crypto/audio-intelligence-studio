@@ -149,5 +149,22 @@
         "sha256": "3955447b0499dc9e0a4541a895df08b03c69098eba4e56c02b5603e9f7f4fcbb"
       }
     ]
+  },
+  {
+    "id": "separation",
+    "name": "Conv-TasNet",
+    "description": "Optional two-voice separation for retained audio during Maximum review.",
+    "repo": "iamdgarcia/ConvTasNet_Libri2Mix_sepnoisy_16k-onnx",
+    "version": "da34e6715813c8825f2b238977b35ebdf21e3c7e",
+    "license": "CC BY-SA 4.0",
+    "dtype": "fp32",
+    "bytes": 20166704,
+    "files": [
+      {
+        "path": "convtasnet_sepnoisy_16k.onnx",
+        "bytes": 20166704,
+        "sha256": "3fa85c7bb2537ced4bb7acb2ea91255c7d6b222fd3d0fae5088e8a3999a963fd"
+      }
+    ]
   }
 ]

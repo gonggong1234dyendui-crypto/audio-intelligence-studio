@@ -10,6 +10,7 @@ export function modelFor(kind, mode) {
   if(kind==='asr') return mode==='maximum'?'whisper-base':'whisper-tiny';
   if(kind==='segment') return 'segmentation';
   if(kind==='embed') return 'embedding';
+  if(kind==='separate') return 'separation';
   throw Error('Unknown inference task.');
 }
 export function cacheName(root){return 'audio-intelligence-models:'+new URL(root).pathname;}

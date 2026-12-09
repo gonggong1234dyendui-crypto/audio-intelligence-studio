@@ -74,7 +74,7 @@ function getWorker(model,mode,backend){
 export async function infer(kind,audio,{mode='efficiency',backend='auto',language='en',onPartial}={}){
   const id=modelFor(kind,mode), model=models.find(item=>item.id===id);
   if(!canInfer(kind,{mode})) throw Error(model.name+' must be installed in Models before inference.');
-  if(!(audio instanceof Float32Array)||!audio.length || audio.length>(kind==='segment'?10:30)*16000)
+  if(!(audio instanceof Float32Array)||!audio.length || audio.length>(kind==='segment'?10:kind==='separate'?8:30)*16000)
     throw Error('Supply a nonempty 16 kHz mono window within the model duration limit.');
   const proc=getWorker(model,mode,backend);
   if(proc.jobs.size>=4) throw Error('The inference queue is full.');
