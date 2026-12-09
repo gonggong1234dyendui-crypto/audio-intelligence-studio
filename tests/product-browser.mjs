@@ -28,7 +28,7 @@ const output=resolve('.qa','product-'+family+(full?'-inference':'')+(process.env
 await mkdir(output,{recursive:true});
 try {
   await page.goto(site.url,{waitUntil:'domcontentloaded'});
-  await until(()=>document.querySelector('#storage-info')?.innerText.includes('MB'));
+  await until(()=>document.querySelector('#model-requirements')?.textContent.includes('MB'));
   assert.equal(await id('language').inputValue(),'en');
   assert.equal(await id('auto-download').isChecked(),false);
   checks.initialWidth=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));

@@ -104,7 +104,14 @@ try {
       while(studio.session.status!=='stopped'||studio.session.finalizing)await new Promise(r=>setTimeout(r,100));
       for(const id of ['whisper-base','separation'])await ml.manager.install(id);
       enabled=true;
-      await studio.reanalyze({mode:'maximum',backend:'wasm',separateOverlap:true});
+      try{await studio.reanalyze({mode:'maximum',backend:'wasm',separateOverlap:true});}
+      catch(error){
+        const cache=await caches.open('audio-intelligence-models:/');
+        const keys=await cache.keys();
+        return {failure:error.message,cacheCount:keys.length,keys:keys.map(k=>new URL(k.url).pathname),
+          states:ml.models.map(m=>({id:m.id,status:ml.manager.state(m.id).status,error:ml.manager.state(m.id).error})),
+          quota:await navigator.storage.estimate(),timing:timeline};
+      }
       const s=studio.session,rows=s.transcripts.filter(row=>row.separated);
       const parallel=timeline.some((a,i)=>timeline.some((b,j)=>i!==j&&a.kind!==b.kind&&a.start<b.end&&b.start<a.end));
       const vtt=exportSession(s,'VTT').text;
@@ -115,7 +122,7 @@ try {
     });
     await mkdir('.qa',{recursive:true});await writeFile('.qa/audio-separated.json',JSON.stringify({hardware,result,errors},null,2));
     console.log(JSON.stringify(result));
-    if(result.rows.length<2||!result.distinctIds||!result.anonymous||!result.parallel||!result.exportedSourceA||!result.exportedSourceB||errors.length)process.exitCode=1;
+    if(result.failure||result.rows.length<2||!result.distinctIds||!result.anonymous||!result.parallel||!result.exportedSourceA||!result.exportedSourceB||errors.length)process.exitCode=1;
   } else {
   const scenarios=await page.evaluate(async(files)=>{
     const context=new OfflineAudioContext(1,1,16000);

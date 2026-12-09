@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {SignalAnalyzer,Resampler,concatPCM} from '../src/audio/dsp.js';
 import {decodeWave} from '../src/audio/wav.js';
 import {emptySession,statistics,region,putTranscript,appendRegion,replaceRange,
-  changeSpeaker,updateSession,exportSession} from '../src/audio/session.js';
+  changeSpeaker,updateSession,exportSession,preserveReviewedText} from '../src/audio/session.js';
 import {signalRegions,utterances} from '../src/audio/diarization.js';
 
 test('measured frequency, pitch, level, digital silence, clipping and noise-floor availability',()=>{
@@ -71,4 +71,14 @@ test('twelve-hour accelerated timeline holds bounded runs for constant speech an
   const stats=statistics(segments,'stopped');
   assert.equal(segments.length,720);assert.equal(stats.speech,21600);assert.equal(stats.silence,21600);
   assert.equal(stats.speakers[0].percentage,50);
+});
+test('separated hypotheses keep distinct transcript IDs, anonymous source labels and reviewer corrections',()=>{
+  const s=emptySession();
+  s.regions=[region(0,3,'overlap',[1,2],2)];
+  const a=putTranscript(s,0,3,'First source','en','final',null,'A');
+  const b=putTranscript(s,0,3,'Second source','en','final',null,'B');
+  assert.notEqual(a.id,b.id);assert.equal(a.speaker,null);assert.equal(a.overlap,true);
+  assert.match(exportSession(s,'SRT').text,/estimated source B/);
+  a.edited=true;a.text='Retained manual edit';
+  assert.deepEqual(preserveReviewedText(s.transcripts,[{start:0,end:3,text:'Regenerated'}]).map(row=>row.text),[a.text,b.text]);
 });

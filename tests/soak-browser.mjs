@@ -6,7 +6,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {serveBuild} from './site-server.mjs';
 
 // Chromium loops the attributed sample through its test audio device. No physical mic is opened.
-const site=await serveBuild();
+const site=process.env.TEST_URL ? {url:process.env.TEST_URL,close:async()=>{}} : await serveBuild();
 const edge='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const browser=await chromium.launch({executablePath:process.env.BROWSER_BINARY || (existsSync(edge)?edge:undefined),args:[
   '--edge-skip-compat-layer-relaunch','--disable-gpu','--disable-webgpu','--use-fake-ui-for-media-stream',
@@ -44,6 +44,6 @@ try {
   assert.deepEqual(pageErrors,[]);
   assert.ok(network.every(r=>r.method==='GET' && !r.body && (r.url.startsWith(site.url)||r.url.startsWith('blob:'))));
   await mkdir('.qa',{recursive:true});
-  await writeFile('.qa/soak.json',JSON.stringify({duration:await page.locator('#session-clock').innerText(),transcriptCount,requests:network.length,measurements,pageErrors},null,2));
+  await writeFile(process.env.TEST_URL?'.qa/soak-public.json':'.qa/soak.json',JSON.stringify({duration:await page.locator('#session-clock').innerText(),transcriptCount,requests:network.length,measurements,pageErrors},null,2));
   console.log('Sustained audio test passed.',transcriptCount,'visible transcripts');
 }finally{await browser.close();await site.close();}
