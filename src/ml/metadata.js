@@ -3,8 +3,9 @@ import codes from './languages.json' with {type:'json'};
 
 export const models = catalogue;
 const names = new Intl.DisplayNames(['en'], {type:'language'});
+const displayNames = {ba:'Bashkir',bo:'Tibetan',jw:'Javanese',nn:'Norwegian Nynorsk'};
 export const languages = [{code:'en',name:'English'}, {code:'auto',name:'Auto Detect'},
-  ...codes.filter(code=>code!=='en').map(code=>({code,name:names.of(code) || code})).sort((a,b)=>a.name.localeCompare(b.name,'en'))];
+  ...codes.filter(code=>code!=='en').map(code=>({code,name:displayNames[code] || names.of(code) || code})).sort((a,b)=>a.name.localeCompare(b.name,'en'))];
 export const requiredModels = mode => [mode==='maximum'?'whisper-base':'whisper-tiny','segmentation','embedding'];
 export function modelFor(kind, mode) {
   if(kind==='asr') return mode==='maximum'?'whisper-base':'whisper-tiny';
