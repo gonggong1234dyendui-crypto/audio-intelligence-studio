@@ -1,6 +1,6 @@
 import {cacheName, fileKey, hubURL, checksum} from './metadata.js';
 
-let runtime,engine,active,cache,root,model,threads,lastFallback;
+let runtime,engine,active,cache,root,model,threads,lastFallback,cacheIssue;
 const nativeFetch=globalThis.fetch.bind(globalThis);
 function restrictRuntimeReads(){
   // Transformers may probe for optional configs. Serve a local miss for these.
@@ -32,16 +32,27 @@ async function load(backend,mode){
   cache ||= await caches.open(cacheName(root));
   env.customCache={
     async match(request){
-      const file=model.files.find(item=>hubURL(model,item)===request);
+      const file=model.files.find(item=>
+        hubURL(model,item)===request || '/models/'+model.repo+'/'+item.path===request);
       if(!file) return undefined;
-      const key=fileKey(root,model,file),response=await cache.match(key);
-      if(!response) return undefined;
-      const bytes=await response.arrayBuffer();
-      if(bytes.byteLength!==file.bytes || await checksum(bytes)!==file.sha256){
-        await cache.delete(key);
+      const key=fileKey(root,model,file);
+      try{
+        const response=await cache.match(key);
+        if(!response) throw Error('The verified entry was removed from browser storage.');
+        if(response.headers.get('X-Audio-SHA256')!==file.sha256 || Number(response.headers.get('Content-Length'))!==file.bytes)
+          throw Error('Model metadata failed its integrity check.');
+        // Read one immutable cache entry, then let the runtime stream a fresh response.
+        // Returning new Response(bytes) would retain another copy of a large ONNX graph.
+        const bytes=await response.arrayBuffer();
+        if(bytes.byteLength!==file.bytes || await checksum(bytes)!==file.sha256){
+          await cache.delete(key);
+          throw Error('Model bytes failed their SHA-256 check.');
+        }
+        return await cache.match(key);
+      }catch(error){
+        cacheIssue=file.path+' — '+(error.message||String(error));
         return undefined;
       }
-      return new Response(bytes,{headers:{'Content-Length':String(bytes.byteLength)}});
     },
     put(){throw Error('Only the model manager can write model files.');}
   };
@@ -164,8 +175,12 @@ async function run(job){
   try{
     let result,started;
     const backend=available;
+    cacheIssue=null;
     try{
-      await load(backend,options.mode);
+      if(active!==backend && navigator.locks){
+        // Allocate each graph under a shared origin lock. Ready models can still run in parallel.
+        await navigator.locks.request(cacheName(root)+':initialize',()=>load(backend,options.mode));
+      }else await load(backend,options.mode);
       postMessage({type:'state',changes:{status:'Running',fallback:lastFallback}});
       started=performance.now();
       result=await execute(job);
@@ -178,7 +193,8 @@ async function run(job){
     postMessage({type:'result',runId,result,changes:{status:'Ready',latencyMs,rtf:latencyMs/(audio.length/16),backend:available,threads,
       fallback:lastFallback,loaded:true,error:''}});
   }catch(error){
-    postMessage({type:'error',runId,error:(error.message||String(error))+'. Check the model cache or reinstall the model.'});
+    const detail=cacheIssue?'Model cache read failed for '+cacheIssue:(error.message||String(error));
+    postMessage({type:'error',runId,error:detail.replace(/[.!]+$/,'')+'. Check available memory and the model cache, then retry.'});
   }
 }
 let tail=Promise.resolve();
